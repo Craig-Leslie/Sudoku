@@ -1,6 +1,12 @@
+import tkinter as tk
+from tkinter import *
+from tkinter import filedialog as fd
+from tkinter.messagebox import showinfo
+
 rows = 9
 
 completeRow = [1, 2, 3, 4, 5, 6, 7, 8, 9]
+
 
 puzzle1 = [[0,7,0,5,8,3,0,2,0], 
           [0,5,9,2,0,0,3,0,0], 
@@ -60,6 +66,31 @@ def checkPuzzleSquare(puzzle):
         if(len(puzzle[counter]) != len(puzzle)):
             return False
     return True
+
+def solveEntryPuzzle():
+    for row in range(len(puzzle)):
+        for col in range(len(puzzle[row])):
+            entryPuzzle[row][col].delete(0,END)
+            entryPuzzle[row][col].insert(0,puzzle[row][col])
+            checkEntryPuzzle()
+
+def checkEntryPuzzle():
+    correctCounter = 0
+    for row in range(len(puzzle)):
+        for col in range(len(puzzle[row])):
+            try: 
+                (int(entryPuzzle[row][col].get()))
+            except:
+                print("Error while casting, cell probably empty, continuing.")
+                
+            else:
+                if (int(entryPuzzle[row][col].get()) == puzzle[row][col]):
+                    entryPuzzle[row][col].configure(foreground="green")
+                    correctCounter += 1
+                else:
+                    entryPuzzle[row][col].configure(foreground="red")
+    #if correctCounter == 81:
+    #    tk.messagebox.showinfo("Game Status Message",  "Game Won, Congratulations!")
 
 # Print the puzzle in a readable way
 def printPuzzle():
@@ -319,13 +350,68 @@ def passthrough():
 
     if(sum(rowSums) == 81 and sum(colSums) == 81):
         print("Game won")
+        
         printPuzzle()
         return
 
     curCell = chooseCell(rowSums, colSums, puzzleCols)
     getUsedValues(curCell, puzzleCols)
 
-passthrough()
+def genNewPuzzle(entryPuzzle):
+    puzzleArray = puzzle
+
+    for row in range(len(puzzleArray)):
+        for col in range(len(puzzleArray[row])):
+            entryPuzzle[row][col].delete(0,END)
+            entryPuzzle[row][col].insert(0,puzzleArray[row][col])
+    passthrough()
+
+
+
+def inputVal(input_text):
+    if (len(input_text) > 1) or (input_text not in ["","1","2","3","4","5","6","7","8","9"]):
+        return False
+    else:
+        return True
+
+def interfaceInit():
+    
+    root = tk.Tk()
+    root.geometry('1920x1080')
+    filename = "Initial"
+
+    label_widget = Label(root)
+    label_widget.pack()
+
+    sudokuInput = tk.Frame(root, width=1700, bg='red')
+
+    vcmd = root.register(inputVal)
+
+    entryRows = []
+    global entryPuzzle
+    entryPuzzle = []
+
+    for setupRow in range(9):
+        entryRows = []
+        for setupCol in range (9):
+            inputCell = tk.Entry(sudokuInput, validate="key", validatecommand=(vcmd, "%P"), width=3, font=('calibre',25), justify="center")
+            inputCell.grid(row=setupRow, column=setupCol)
+            entryRows.append(inputCell)
+        entryPuzzle.append(entryRows)
+    sudokuInput.pack(side=tk.LEFT, fill=tk.Y)
+
+    generatePuzzle = Button(root, text="Generate A Puzzle", command=lambda: genNewPuzzle(entryPuzzle))
+    generatePuzzle.pack()
+
+    checkPuzzle = Button(root, text="Check Puzzle", command=checkEntryPuzzle)
+    checkPuzzle.pack()
+
+    solvePuzzle = Button(root, text="Solve Puzzle", command=solveEntryPuzzle)
+    solvePuzzle.pack()
+    root.mainloop()
+
+interfaceInit()
+#passthrough()
 print([1,2,3]==[1,2,3])
 # curRowIndex = pickRow(rowSums)
 # print("curRow: ", curRowIndex)
